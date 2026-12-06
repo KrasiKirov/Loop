@@ -2,7 +2,7 @@
 
 A competitive, retention-first web app that drills software-engineering candidates on data-structures-and-algorithms patterns with fast, auto-graded cards, a chess-style skill rating, spaced repetition, and head-to-head duels.
 
-> **Live demo:** **[loop-dsa.vercel.app](https://loop-dsa.vercel.app)** · **Tech:** React · Node/Express · PostgreSQL (Row-Level Security)
+> **Tech:** React · Node/Express · PostgreSQL (Row-Level Security)
 
 ---
 
