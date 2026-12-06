@@ -1,12 +1,24 @@
 const { Pool } = require('pg');
 
+// TLS settings for the database connection.
+// - DB_SSL=true: encrypt (managed Postgres like Render, Neon, Supabase needs this).
+//   Off for local dev, which uses trust auth without TLS.
+// - DB_SSL_VERIFY=true: also check the server's certificate, so a machine in the
+//   middle can't pose as the database. Recommended in production.
+// - DB_SSL_CA: PEM of a custom CA to trust (implies verification), for providers
+//   whose certificate isn't signed by a public CA.
+function sslConfig(env = process.env) {
+  if (env.DB_SSL !== 'true') return undefined;
+  if (env.DB_SSL_CA) return { rejectUnauthorized: true, ca: env.DB_SSL_CA };
+  return { rejectUnauthorized: env.DB_SSL_VERIFY === 'true' };
+}
+
+const ssl = sslConfig();
 const base = {
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 5432,
   database: process.env.DB_NAME || 'adaptive_learning',
-  // Managed Postgres (Render, Neon, Supabase, …) requires SSL. Set DB_SSL=true in
-  // production; left off for local dev, which uses trust auth without TLS.
-  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
+  ...(ssl ? { ssl } : {}),
 };
 
 const authPool = new Pool({
@@ -37,4 +49,4 @@ async function withUserContext(userId, fn) {
   }
 }
 
-module.exports = { authPool, userPool, withUserContext };
+module.exports = { authPool, userPool, withUserContext, sslConfig };

@@ -1,4 +1,4 @@
-const API_URL = process.env.REACT_APP_API_URL;
+const API_URL = import.meta.env.REACT_APP_API_URL;
 
 export const setTokens = ({ accessToken, refreshToken }) => {
   if (accessToken) localStorage.setItem('accessToken', accessToken);

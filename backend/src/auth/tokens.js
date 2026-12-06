@@ -2,22 +2,31 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { authPool } = require('../db');
 
-// Fail fast in production if the signing secret is missing; allow a dev fallback otherwise.
+// The built-in fallback secret is public (it's in this repo), so it is only
+// allowed when NODE_ENV explicitly says this is a local dev or test run.
+// Anything else, including an unset NODE_ENV, must provide a real secret.
+const DEV_ENVS = ['development', 'test'];
+const PLACEHOLDER_SECRETS = ['change-me-in-production'];
 const ACCESS_SECRET = (() => {
   const secret = process.env.JWT_ACCESS_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_ACCESS_SECRET must be set in production');
+  const env = process.env.NODE_ENV;
+  if (secret) {
+    if (env === 'production' && PLACEHOLDER_SECRETS.includes(secret)) {
+      throw new Error('JWT_ACCESS_SECRET is still the .env.example placeholder; set a real secret');
+    }
+    return secret;
   }
-  return 'dev-insecure-secret';
+  if (DEV_ENVS.includes(env)) return 'dev-insecure-secret';
+  throw new Error('JWT_ACCESS_SECRET must be set (or NODE_ENV=development for local dev)');
 })();
+const ACCESS_ALGORITHM = 'HS256';
 const ACCESS_TTL = '15m';
 const REFRESH_TTL_DAYS = 30;
 
 const signAccessToken = (user) =>
-  jwt.sign({ sub: user.id, username: user.username }, ACCESS_SECRET, { expiresIn: ACCESS_TTL });
+  jwt.sign({ sub: user.id, username: user.username }, ACCESS_SECRET, { algorithm: ACCESS_ALGORITHM, expiresIn: ACCESS_TTL });
 
-const verifyAccessToken = (token) => jwt.verify(token, ACCESS_SECRET);
+const verifyAccessToken = (token) => jwt.verify(token, ACCESS_SECRET, { algorithms: [ACCESS_ALGORITHM] });
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 

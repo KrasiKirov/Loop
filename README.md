@@ -42,11 +42,11 @@ A competitive, retention-first web app that drills software-engineering candidat
 
 | Layer | Tech |
 |---|---|
-| Frontend | React (CRA), React Router |
+| Frontend | React (Vite), React Router |
 | Backend | Node.js, Express |
 | Database | PostgreSQL: UUID keys, Row-Level Security, two-role least privilege |
 | Auth | JWT access + rotating refresh tokens (bcrypt) |
-| Tests | `node:test` + supertest (backend), Jest + Testing Library (frontend) |
+| Tests | `node:test` + supertest (backend), Vitest + Testing Library (frontend) |
 
 ## Run it locally
 
@@ -64,7 +64,7 @@ npm start                                       # backend on :3000
 # 2. Frontend (in a second terminal, from the repo root)
 npm install
 echo "REACT_APP_API_URL=http://localhost:3000" > .env
-npm start                                       # serves on :3001; sign up and drill
+npm start                                       # Vite dev server on :3001; sign up and drill
 ```
 
 Run the tests:
