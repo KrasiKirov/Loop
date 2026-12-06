@@ -4,7 +4,7 @@ import { setTokens, clearAuth } from '../api/client';
 const AuthContext = createContext(null);
 export const useUser = () => useContext(AuthContext);
 
-const API_URL = process.env.REACT_APP_API_URL;
+const API_URL = import.meta.env.REACT_APP_API_URL;
 
 export const UserProvider = ({ children }) => {
   const [user, setUserState] = useState(() => {

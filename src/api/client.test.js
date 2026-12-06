@@ -8,7 +8,7 @@ beforeEach(() => {
 
 test('on 401 it refreshes once and retries with the new token', async () => {
   const calls = [];
-  global.fetch = jest.fn((url, opts) => {
+  global.fetch = vi.fn((url, opts) => {
     calls.push({ url, auth: opts.headers && opts.headers.Authorization });
     if (url.endsWith('/cards/next?pattern=sliding-window') && opts.headers.Authorization === 'Bearer old-access') {
       return Promise.resolve({ status: 401, ok: false });
@@ -29,7 +29,7 @@ test('on 401 it refreshes once and retries with the new token', async () => {
 
 test('concurrent 401s trigger only one refresh (single-flight)', async () => {
   let refreshCount = 0;
-  global.fetch = jest.fn((url, opts) => {
+  global.fetch = vi.fn((url, opts) => {
     if (url.endsWith('/auth/refresh')) {
       refreshCount += 1;
       return Promise.resolve({

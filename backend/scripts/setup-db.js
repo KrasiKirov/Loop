@@ -12,16 +12,17 @@
 const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
+const { sslConfig } = require('../src/db');
 
 const owner = process.env.DATABASE_URL
-  ? { connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }
+  ? { connectionString: process.env.DATABASE_URL, ssl: sslConfig({ ...process.env, DB_SSL: 'true' }) }
   : {
       host: process.env.DB_HOST || 'localhost',
       port: process.env.DB_PORT || 5432,
       database: process.env.DB_NAME || 'adaptive_learning',
       user: process.env.DB_OWNER || process.env.USER,
       password: process.env.DB_OWNER_PASSWORD || '',
-      ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
+      ...(sslConfig() ? { ssl: sslConfig() } : {}),
     };
 
 // Load order matters only in that decks come after the schema seeds the patterns.
